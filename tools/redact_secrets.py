@@ -14,6 +14,8 @@ redact_secrets.py — 扫描并脱敏 raw/ 下的 API key 和敏感值
     python redact_secrets.py --file <path>      # 只扫一个文件
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import os

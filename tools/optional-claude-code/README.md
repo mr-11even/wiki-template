@@ -6,8 +6,8 @@
 
 | 脚本 | 作用 | 依赖 |
 |---|---|---|
-| `sync_sessions.py` / `.ps1` | 把 `~/.claude/projects/*.jsonl` 里的会话归档到 `raw/sessions/{项目}/{月}/`，同时生成可读 transcript 到 `raw/transcripts/`。增量同步（按 mtime） | Python 3.10+，能读 `~/.claude/projects/` |
-| `extract_session.py` / `.ps1` | Claude Code `SessionEnd` hook 的处理器：会话结束时被自动调用，跑 `claude -p` 让 Claude 提炼这段对话的要点，追加到 `raw/daily-logs/YYYY-MM-DD.md` | Python 3.10+，`claude` CLI 在 PATH，Anthropic 账号已登录 |
+| `sync_sessions.py` / `.ps1` / `.sh` | 把 `~/.claude/projects/*.jsonl` 里的会话归档到 `raw/sessions/{项目}/{月}/`，同时生成可读 transcript 到 `raw/transcripts/`。增量同步（按 mtime） | Python 3.9+，能读 `~/.claude/projects/` |
+| `extract_session.py` / `.ps1` / `.sh` | Claude Code `SessionEnd` hook 的处理器：会话结束时被自动调用，跑 `claude -p` 让 Claude 提炼这段对话的要点，追加到 `raw/daily-logs/YYYY-MM-DD.md` | Python 3.9+，`claude` CLI 在 PATH，Anthropic 账号已登录 |
 
 ## 为什么这是 Claude Code 专属
 
@@ -28,7 +28,7 @@
 
 如果你确实在用 Claude Code 且想启用自动归档：
 
-参见根目录的 `README-setup.md` "可选：Claude Code 用户的自动化设置" 章节。`setup.ps1` 会引导你完成。
+参见根目录 `README.md` 的「安装 → 路径 A」。Windows 跑 `setup.ps1`，Mac 跑 `bash setup.sh`，脚本会引导你完成。`.ps1` 是 Windows 用的包装，`.sh` 是 Mac 用的包装，两者调用的是同一份 `.py`。
 
 ## 安全提醒
 

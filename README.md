@@ -50,19 +50,34 @@
 ## 前置要求
 
 **核心安装（所有用户）**：
-- **OS**：Windows 10/11 / macOS / Linux（setup 脚本目前只测了 Win，其他 OS 手动跟着 README 装）
-- **Python 3.10+**（仅在你想用 lint / redact_secrets 这俩工具时需要）
+- **OS**：Windows 10/11（`setup.ps1`）/ macOS（`setup.sh`）。Linux 可以用 `setup.sh`，但没测过
+- **Python 3.9+**（仅在你想用 lint / redact_secrets 这俩工具或 Claude Code 自动归档时需要。Mac 自带的 python3 就够，没有的话终端里跑 `xcode-select --install`）
 - **Obsidian**（可选但强推）：https://obsidian.md/download
 
 **可选 — 仅 Claude Code 用户**：
 - **Claude Code**：`npm install -g @anthropic-ai/claude-code`
-- **PowerShell 5.0+**（Windows 自带）—— `setup.ps1` 用这个
+- **PowerShell 5.0+**（Windows 自带）—— `setup.ps1` 用这个；Mac 用自带的「终端」跑 `setup.sh`
 
 ---
 
 ## 安装
 
 ### 路径 A：Claude Code 用户（自动化）
+
+**Mac：**
+
+1. 下载模板（GitHub 页面绿色 Code 按钮 → Download ZIP，解压；或 `git clone`）
+2. 打开「终端」，输入 `cd `（后面带一个空格），把解压出来的文件夹拖进终端窗口，回车
+3. 跑：
+   ```bash
+   bash setup.sh
+   ```
+4. 按提示选：
+   - 用哪个 AI（Claude Code 选 1）
+   - 装到哪个目录（默认 `~/my-wiki`，直接回车即可）
+   - 是否注册每日定时任务（建议选 y）
+
+**Windows：**
 
 1. 把整个目录复制到你的机器
 2. 打开 PowerShell，cd 进去
@@ -73,23 +88,24 @@
 4. 按提示选：
    - 装到哪个目录（默认 `F:\my-wiki`）
    - 是否注册每日定时任务（建议选 y）
-   - 是否装 slash commands（建议选 y）
 
-`setup.ps1` 做的事：
+安装脚本做的事：
 - 在你选的路径下建起目录结构
 - 替换 `{{WIKI_ROOT}}` 占位符
 - 装 8 个 slash commands 到 `~/.claude/commands/`
-- 在 `~/.claude/settings.json` 加 SessionEnd hook
-- 注册 Windows 任务 `SyncLlmWikiDaily`（如果选了）
+- 在 `~/.claude/settings.json` 加 SessionEnd hook（Mac 版会先备份原文件，并保留你已有的 hook）
+- 注册每日定时任务（如果选了）：Windows 是任务计划 `SyncLlmWikiDaily`，Mac 是 launchd 任务 `com.personal-wiki.sync-sessions`
 
 ### 路径 B：其他 agent 用户（手动）
 
 如果你用 WorkBuddy / OpenClaw / Hermes / Cursor / Codex 等：
 
-1. 把整个目录复制到你想放的位置（比如 `F:\my-wiki\`）
+**不需要跑任何安装脚本**——解压出来的文件夹就是你的 wiki。
+
+1. 把整个目录复制到你想放的位置（Mac 比如 `~/my-wiki`，Windows 比如 `F:\my-wiki\`），改个你喜欢的名字
 2. **删除** `tools/optional-claude-code/` 目录（你用不到）
 3. **删除** `commands/` 目录（这是 Claude Code slash commands，对你没用——但里面的 prompt 内容可以作为模板复制粘贴，看 [Q3](#q3-非-claude-code-用户怎么用-commands-里的-prompt)）
-4. **删除** `setup.ps1`（仅 Claude Code 自动化用）
+4. **删除** `setup.ps1` 和 `setup.sh`（仅 Claude Code 自动化用）
 5. 在 wiki 目录初始化 git（推荐推到 GitHub 私有仓做跨设备同步——`.gitignore` 已设置好）
 6. 让你的 agent 进入这个目录工作。`AGENTS.md` 大多数 agent 会自动加载
 
@@ -167,7 +183,8 @@ AI 给一个清单。你 yes/no/skip 它写。一周一次，半小时。
 ├── schema.md                 ← 结构规则（页面模板 / 增量更新流程）
 ├── update-log.md             ← 每次更新的 diff
 ├── README.md                 ← 本文件
-├── setup.ps1                 ← Claude Code 用户用的自动化安装脚本
+├── setup.ps1                 ← Claude Code 用户用的自动化安装脚本（Windows）
+├── setup.sh                  ← 同上（Mac）
 ├── .gitignore
 ├── .obsidian/                ← Obsidian 预配置
 │
@@ -186,18 +203,18 @@ AI 给一个清单。你 yes/no/skip 它写。一周一次，半小时。
 │   ├── transcripts/          ← 自动生成的可读 md
 │   └── daily-logs/           ← Claude Code SessionEnd hook 追加的摘要
 │
-├── commands/                 ← Claude Code slash commands 源文件（setup.ps1 装到 ~/.claude/commands/）
+├── commands/                 ← Claude Code slash commands 源文件（安装脚本装到 ~/.claude/commands/）
 │
 └── tools/
     ├── _config.py
-    ├── config.json           ← 本机配置（setup.ps1 生成，不入 git）
+    ├── config.json           ← 本机配置（安装脚本生成，不入 git；没有它也能用）
     ├── lint_wiki.py          ← wiki 健康检查（所有用户可用）
     ├── redact_secrets.py     ← 敏感信息脱敏扫描（所有用户可用）
     ├── logs/                 ← 运行日志
     └── optional-claude-code/ ← 仅 Claude Code 用户用
         ├── README.md
-        ├── sync_sessions.py / .ps1
-        └── extract_session.py / .ps1
+        ├── sync_sessions.py / .ps1 / .sh
+        └── extract_session.py / .ps1 / .sh
 ```
 
 ---
@@ -252,14 +269,15 @@ git clone https://github.com/<你的用户名>/my-wiki.git
 - 确认 `~/.claude/commands/` 里有 8 个 md 文件
 
 ### SessionEnd hook 没跑（仅 Claude Code）
-- 看 `tools/logs/hook_trigger.log`（PowerShell 触发日志）
+- 看 `tools/logs/hook_trigger.log`（触发日志；Windows 版在 `tools/optional-claude-code/logs/` 下）
 - 看 `tools/logs/extract_session_errors.log`（Python 错误日志）
 - 确认 `~/.claude/settings.json` 里有 `hooks.SessionEnd` 配置
 - 确认 `claude` CLI 在 PATH（`claude --version` 能跑）
 
 ### 定时任务没跑（仅 Claude Code）
-- `Get-ScheduledTask -TaskName SyncLlmWikiDaily`
-- 手动触发：`Start-ScheduledTask -TaskName SyncLlmWikiDaily`
+- Windows：`Get-ScheduledTask -TaskName SyncLlmWikiDaily`，手动触发 `Start-ScheduledTask -TaskName SyncLlmWikiDaily`
+- Mac：`launchctl print gui/$(id -u)/com.personal-wiki.sync-sessions` 看状态；手动跑一次 `bash tools/optional-claude-code/sync_sessions.sh`，日志在 `tools/logs/sync_YYYY-MM.log`
+- Mac：wiki 放在「文稿 / 桌面 / 下载」里时，系统可能拦住后台任务读写，挪到 `~/my-wiki` 这类位置
 
 ### Obsidian 慢
 - `.obsidian/app.json` 里 `userIgnoreFilters` 应已排除 `raw/` 和 `tools/`
@@ -312,8 +330,14 @@ git clone https://github.com/<你的用户名>/my-wiki.git
 
 ## 卸载
 
+```bash
+# 仅 Claude Code 用户 · Mac
+launchctl bootout gui/$(id -u)/com.personal-wiki.sync-sessions
+rm ~/Library/LaunchAgents/com.personal-wiki.sync-sessions.plist
+```
+
 ```powershell
-# 仅 Claude Code 用户
+# 仅 Claude Code 用户 · Windows
 Unregister-ScheduledTask -TaskName SyncLlmWikiDaily -Confirm:$false
 
 # 从 ~/.claude/settings.json 手动删除 hooks.SessionEnd 段

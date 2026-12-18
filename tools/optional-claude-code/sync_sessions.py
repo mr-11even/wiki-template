@@ -14,6 +14,8 @@ sync_sessions.py — 归档+转换 Claude Code 会话记录
     python sync_sessions.py --stats   # 只看统计不做事
 """
 
+from __future__ import annotations
+
 import json
 import os
 import shutil
@@ -27,6 +29,8 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
+# _config.py 在上一级 tools/ 目录
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import _config
 
 PROJECTS_DIR = _config.claude_projects_dir()

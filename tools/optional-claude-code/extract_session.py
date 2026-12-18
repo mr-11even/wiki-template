@@ -14,6 +14,8 @@ extract_session.py — SessionEnd hook 的后台处理器
 - 仅处理"有实质对话"的 session（少于 5 条 user 消息直接跳过）
 """
 
+from __future__ import annotations
+
 import json
 import os
 import subprocess
@@ -21,6 +23,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+# _config.py 在上一级 tools/ 目录
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import _config
 
 if sys.platform == "win32":

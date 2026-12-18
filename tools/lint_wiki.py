@@ -13,6 +13,8 @@ lint_wiki.py — Wiki 健康检查
     python lint_wiki.py --json    # 输出 JSON（供其他脚本使用）
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import re

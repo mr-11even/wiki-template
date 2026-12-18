@@ -119,7 +119,7 @@ Write-Host ""
 # ------------------------------------------------------------
 Write-Host "复制模板到 $target ..." -ForegroundColor Yellow
 
-$excludes = @("setup.ps1", "README.md", "commands")
+$excludes = @("setup.ps1", "setup.sh", "README.md", "commands", ".git")
 
 New-Item -ItemType Directory -Force -Path $target | Out-Null
 
